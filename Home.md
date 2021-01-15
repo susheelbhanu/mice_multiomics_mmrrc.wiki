@@ -114,6 +114,7 @@ do
 done
 
 # needed to re-run following manually due to some weird space
+# legacy code for future reference: 
 # ls -l NEB1_MG_S16/run1/Binning/selected_DASTool_bins | grep '^d' | cut -d ' ' -f 13 > NEB1_MG_S16_bin_list
 
 for file in `cat list`
