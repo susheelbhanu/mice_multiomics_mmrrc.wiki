@@ -1,5 +1,5 @@
 # metaG/metaT to compare two gut microbiota profiles in mice
-- Analyses stems from the integrated assembly protocols established in [IMP](https://genomebiology.biomedcentral.com/articles/10.1186/s13059-016-1116-8) with the updated [IMP v3.0](https://imp3.readthedocs.io/en/impiris/) version
+- Analyses stems from the integrated assembly protocols established in [IMP](https://genomebiology.biomedcentral.com/articles/10.1186/s13059-016-1116-8) with the updated [IMP v3.0](https://imp3.readthedocs.io/en/impiris/)
 
 # Gettting files
 ```
