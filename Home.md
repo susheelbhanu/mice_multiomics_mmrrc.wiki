@@ -298,7 +298,7 @@ sourmash plot aaron_sourmash_comp --labels --pdf
 # downloaded the aaron_sourmash_comp.csv matrix and visualised in R
 ```
 
-# aaron QUAST 
+# QUAST 
 ```
 si10 
 cd /work/projects/nomis/aaron_metaG/IMP3
