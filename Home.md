@@ -2016,11 +2016,4 @@ sourmash plot aaron_assembly_sourmash_comp --labels --pdf
 ```
 
 # File move 
-- moving all files to work_directory to save space on scratch
-
-
-
-
-
-
-
+- moving all files to $WORK direcotry to save space on scratch
