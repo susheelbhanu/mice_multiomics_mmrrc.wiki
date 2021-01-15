@@ -585,13 +585,12 @@ GM4a_G33_2      GM4     15.87
 GM4b_G53_2_1    GM4     11.99
 GM4b_maxbin_res_110     GM4     22.27
 GM4c_maxbin_res_107     GM4     18.94
-```
 
 * # display pangenome. if this does not work, follow the below Alternate viewing method
 * # re-open the terminal and login with the following:
 * ssh -L 20202:iris-001.iris-cluster.uni.lux:20202 -p 8022 sbusi@access-iris.uni.lu
 * # NOTE: change "iris-001" to whichever node the in above line
-```
+
 si     # interactive session
 # go to the working folder
 cd /work/projects/nomis/aaron_metaG/IMP3/Saccharimonadaceae
@@ -670,14 +669,14 @@ anvi-get-enriched-functions-per-pan-group -p saccharimonadaceae_pangenome_output
 # downloading all files to DESKTOP
 # on the desktop - do the following:
 ```
-* # Notes
-* # 1. 
-* # 2. Running other analyses and figures in R
+* Notes
+* 1. 
+* 2. Running other analyses and figures in R
 
 
 # Muribaculaceae bins 
-* # Date: 2021-01-06 09:39:08
-* # Using anvi'o to further analyse the strains
+* Date: 2021-01-06 09:39:08
+* Using anvi'o to further analyse the strains
 ```
 cd /work/projects/nomis/aaron_metaG/IMP3
 srun -p batch -t 4:00:00 -N 1 -n 8 --pty bash -i    # interactive
@@ -965,7 +964,6 @@ anvi-compute-functional-enrichment -p muribaculaceae_pangenome_output/Muribacula
                                           --annotation-source COG20_FUNCTION \
                                           -o muribaculaceae-PAN-enriched-functions-group.txt \
                                           --functional-occurrence-table-output muribaculaceae-functions-occurrence-frequency.txt
-# top function: Tfp pilus assembly protein FimT
 # downloading all files to DESKTOP
 
 #############
@@ -991,9 +989,9 @@ anvi-display-pan -p muribaculaceae_pangenome_output/Muribaculaceae_bins-PAN.db -
 ```
 
 # Unknown Muribaculaceae bins
-* # Date: 2021-01-06 09:39:08
-* # unknown_Muribaculaceae  is the only one that increased after Abx.treatment
-* # So, using anvi'o to further analyse the strains
+* Date: 2021-01-06 09:39:08
+* unknown_Muribaculaceae  is the only one that increased after Abx.treatment
+* So, using anvi'o to further analyse the strains
 ```
 cd /work/projects/nomis/aaron_metaG/IMP3
 srun -p batch -t 4:00:00 -N 1 -n 8 --pty bash -i    # interactive
@@ -1204,7 +1202,6 @@ anvi-compute-functional-enrichment -p unknown_muribaculaceae_pangenome_output/un
                                           --annotation-source COG20_FUNCTION \
                                           -o unknown_muribaculaceae-PAN-enriched-functions-group.txt \
                                           --functional-occurrence-table-output unknown_muribaculaceae-functions-occurrence-frequency.txt
-# top function: Tfp pilus assembly protein FimT
 # downloading all files to DESKTOP
 
 #############
@@ -1229,14 +1226,14 @@ anvi-display-pan -p unknown_muribaculaceae_pangenome_output/unknown_Muribaculace
 # GM1 == #FED439FF
 # GM4 == #709AE1FF
 ```
-* # Notes
-* # 1. Running other analyses and figures in R for the COGs
+* Notes
+* 1. Running other analyses and figures in R for the COGs
 
 
 # Prevotella bins
-* # Date: 2021-01-11 06:48:00
-* # Prevotella is significantly diffeerent between groups
-* # So, using anvi'o to further analyse the strains
+* Date: 2021-01-11 06:48:00
+* Prevotella is significantly diffeerent between groups
+* So, using anvi'o to further analyse the strains
 ```
 cd /work/projects/nomis/aaron_metaG/IMP3
 srun -p batch -t 4:00:00 -N 1 -n 8 --pty bash -i    # interactive
@@ -1422,7 +1419,6 @@ anvi-compute-functional-enrichment -p prevotella_pangenome_output/Prevotella_bin
                                           --annotation-source COG20_FUNCTION \
                                           -o prevotella-PAN-enriched-functions-group.txt \
                                           --functional-occurrence-table-output prevotella-functions-occurrence-frequency.txt
-# top function: Tfp pilus assembly protein FimT
 # downloading all files to DESKTOP
 
 #############
@@ -1449,9 +1445,9 @@ anvi-display-pan -p prevotella_pangenome_output/Prevotella_bins-PAN.db -g prevot
 ```
 
 # Alistipes bins 
-* # Date: 2021-01-11 06:48:00
-* # Alistipes is significantly diffeerent between groups
-* # So, using anvi'o to further analyse the strains
+* Date: 2021-01-11 06:48:00
+* Alistipes is significantly diffeerent between groups
+* So, using anvi'o to further analyse the strains
 ```
 cd /work/projects/nomis/aaron_metaG/IMP3
 srun -p batch -t 4:00:00 -N 1 -n 8 --pty bash -i    # interactive
@@ -1647,7 +1643,6 @@ anvi-compute-functional-enrichment -p alistipes_pangenome_output/Alistipes_bins-
                                           --annotation-source COG20_FUNCTION \
                                           -o alistipes-PAN-enriched-functions-group.txt \
                                           --functional-occurrence-table-output alistipes-functions-occurrence-frequency.txt
-# top function: Tfp pilus assembly protein FimT
 # downloading all files to DESKTOP
 
 #############
@@ -1674,9 +1669,9 @@ anvi-display-pan -p alistipes_pangenome_output/Alistipes_bins-PAN.db -g alistipe
 ```
 
 # Saccharibacteria Phylogeny 
-* # To compare exisiting Saccharimonadaceae downloaded to following two genomes
-* # CP040003.fasta and CP040004.1.fasta from Genbank
-* # Adding one outgroup: B_subtillis.fa (from the Zymo MOCK collection)
+* To compare exisiting Saccharimonadaceae downloaded to following two genomes
+* CP040003.fasta and CP040004.1.fasta from Genbank
+* Adding one outgroup: B_subtillis.fa (from the Zymo MOCK collection)
 ```
 cd /work/projects/nomis/aaron_metaG/IMP3
 srun -p batch -t 4:00:00 -N 1 -n 8 --pty bash -i    # interactive
@@ -2019,7 +2014,6 @@ sourmash plot aaron_assembly_sourmash_comp --labels --pdf
 # wrote dendrogram to: aaron_assembly_sourmash_comp.dendro.pdf
 # wrote numpy distance matrix to: aaron_assembly_sourmash_comp.matrix.pdf
 ```
-
 
 # File move 
 - moving all files to work_directory to save space on scratch
