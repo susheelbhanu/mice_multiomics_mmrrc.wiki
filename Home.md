@@ -75,19 +75,15 @@ git describe --always
 - you might  need to adjust the parameters: qin, qout, k
 - the full path for the files is /work/projects/ecosystem_biology/local_tools/IMP3/databases/sortmerna
 
-###########
-# SUCCESS #
-###########
-# 2020-12-20 11:28:02
-# IMP3 ran successfully with the following two changes
-# 1. adding merge="" in the config.yaml file, under Assembly
-# 2. adding TMPDIR=tmp in the runIMP.sh file
-# Downstream analyses below
+# SUCCESS
+* 2020-12-20 11:28:02
+* IMP3 ran successfully with the following two changes
+* 1. adding merge="" in the config.yaml file, under Assembly
+* 2. adding TMPDIR=tmp in the runIMP.sh file
+* Downstream analyses below
 
-###############
-# Read Counts #
-###############
-# metaG
+# Read Counts
+- metaG
 ```
 for file in `cat sample_list`
 do 
@@ -96,7 +92,9 @@ do
     grep 'mg.r2.trimmed.fq' "$file"/run1/Stats/mg/mg.read_counts.txt
 done | sed 's/Preprocessing\/mg.r1.trimmed.fq/mg_r1/g' \
     | sed 's/Preprocessing\/mg.r2.trimmed.fq/mg_r2/g' | paste - - - > mgmt_read_counts.txt
-# metaT
+```
+- metaT
+```
 for file in `cat sample_list`
 do 
     echo $file
@@ -106,10 +104,8 @@ done | sed 's/Preprocessing\/mt.r1.trimmed.fq/mt_r1/g' \
     | sed 's/Preprocessing\/mt.r2.trimmed.fq/mt_r2/g' | paste - - - >> mgmt_read_counts.txt
 ```
 
-##########
-## Bins ##
-##########    
-# Getting the list of Bins
+# Bins    
+- Getting the list of Bins
 ```
 cd /work/projects/nomis/aaron_metaG/IMP3
 for i in `cat list`
@@ -134,8 +130,8 @@ do
 done
 ```
 
-## Merging taxonomy with bin abundance ##
-# getting the contig depths for each bin
+# Merging taxonomy with bin abundance
+- getting the contig depths for each bin
 ```
 mkdir abundance
 for file in `cat list`
@@ -185,10 +181,8 @@ awk -F'\t' 'NR==FNR{a[$1]=$1"\t"$2"\t"$3"\t"$4; next} ($1 in a){print a[$1]"\t"$
 # the file "aaron_bin_abund_comp_taxon.txt" used for visualisation in R
 ```
 
-###############
-# KEGG counts #
-###############
-# getting all the KEGG counts for each sample
+# KEGG counts 
+- getting all the KEGG counts for each sample
 ```
 cd /work/projects/nomis/aaron_metaG/IMP3
 # metaG
@@ -260,10 +254,8 @@ join -t$'\t' -1 1 -2 1 -o 1.2 2.2 2.3 2.4 2.5 2.6 2.7 \
 # 4. aaron_mt_KEGG_merged_pathways.txt
 ```
 
-########################
-## aaron Bin Analyses ##
-########################
-# Comparing all the bins from the different mice methods
+# aaron Bin Analyses
+- Comparing all the bins from the different mice methods
 ```
 cd /work/projects/nomis/aaron_metaG/IMP3
 mkdir bins
@@ -305,9 +297,7 @@ sourmash plot aaron_sourmash_comp --labels --pdf
 # downloaded the aaron_sourmash_comp.csv matrix and visualised in R
 ```
 
-###############
-# aaron QUAST #
-###############
+# aaron QUAST 
 ```
 si10 
 cd /work/projects/nomis/aaron_metaG/IMP3
@@ -337,10 +327,8 @@ metaquast.py --max-ref-number 0 --threads 28 *assembly.merged.fa -o aaron_quast_
 # Downloaded to Desktop: "/Users/susheel.busi/Documents/R_data/Aaron_Ericsson/metaG_metaT_dec_2020"
 ```
 
-#########
-# mOTUS #
-#########
-# collecting all the mOTU information for barplots/heatmaps
+# mOTUS 
+- collecting all the mOTU information for barplots/heatmaps
 ```
 cd /work/projects/nomis/aaron_metaG/IMP3
 mkdir motus 
@@ -354,9 +342,7 @@ done
 # downloaded the files to the Desktop and worked in R to make the motu figures
 ```
 
-##########################
-# BIN ABUNDANCE/COVERAGE #
-##########################
+# BIN ABUNDANCE/COVERAGE
 - Estimating bin abundances
 ```
 cd /work/projects/nomis/aaron_metaG/IMP3
@@ -380,9 +366,7 @@ do
 done
 ```
 
-###############
-# Pfam COUNTS #
-###############
+# Pfam COUNTS
 ```
 cd /work/projects/nomis/aaron_metaG/IMP3
 mkdir Pfam
@@ -436,9 +420,8 @@ quit()
 # repeat the same as above, but replace "select(Pfam, count)"  with "select(Pfam, tpm)" and save the files as "nomis_merged_Pfam.txt"
 ```
 
-#######################
-# dbCAN/CAZyme COUNTS #
-#######################
+# dbCAN/CAZyme COUNTS 
+- CAZyme abundances
 ```
 cd /work/projects/nomis/aaron_metaG/IMP3/
 mkdir dbcan
@@ -492,14 +475,12 @@ quit()
 # Downloaded the "aaron_metaG_dbcan.txt" and "aaron_metaT_dbcan.txt" files to R for visualization
 ```
 
-##########
-# GTDBtk #
-##########
-# Ran GTDBtk and CheckM on the bins by creating a Snakefile
-# Reason: IMP3 gtdbtk does not have species level classification
-# Downloaded the following file to the DESKTOP and merged with exisiting MAGs classification and abundance in R
-"/work/projects/nomis/aaron_metaG/IMP3/gtdbtk_output/classify/gtdbtk.bac120.summary.tsv"
-# saved file to: "/Users/susheel.busi/Documents/R_data/Aaron_Ericsson/metaG_metaT_dec_2020/bins"
+# GTDBtk 
+- Ran GTDBtk and CheckM on the bins by creating a Snakefile
+- Reason: IMP3 gtdbtk does not have species level classification
+- Downloaded the following file to the DESKTOP and merged with exisiting MAGs classification and abundance in R
+- "/work/projects/nomis/aaron_metaG/IMP3/gtdbtk_output/classify/gtdbtk.bac120.summary.tsv"
+- saved file to: "/Users/susheel.busi/Documents/R_data/Aaron_Ericsson/metaG_metaT_dec_2020/bins"
 ```
 cd /work/projects/nomis/aaron_metaG/IMP3/
 (date && checkm bin_qa_plot --image_type png --width 8 --dpi 200 --font_size 8 -x fa -q checkm_output $(dirname gtdbtk_bins/GM4c_P99.2.contigs.fa) checkm_plots && date)
@@ -507,11 +488,10 @@ Activating conda environment: /mnt/irisgpfs/projects/nomis/aaron_metaG/IMP3/.sna
 # checkm bin_qa_plot discontinued after newest update
 ```
 
-###########################
-# Saccharimonadaceae bins #
-###########################
-# Saccharimonadaceae  is the only one that increased after Abx.treatment
-# So, using anvi'o to further analyse the strains
+
+# Saccharimonadaceae bins 
+- Saccharimonadaceae  is enriched
+- So, using anvi'o to further analyse the strains
 ```
 cd /work/projects/nomis/aaron_metaG/IMP3
 srun -p batch -t 4:00:00 -N 1 -n 8 --pty bash -i    # interactive
@@ -591,7 +571,8 @@ anvi-pan-genome -g saccharimonadaceae-GENOMES.db -n "Saccharimonadaceae_bins" \
 anvi-import-misc-data saccharimonadaceae_layer-additional-data.txt \
                       -p saccharimonadaceae_pangenome_output/Saccharimonadaceae_bins-PAN.db \
                       --target-data-table layers
-````
+
+
 # saccharimonadaceae_layer-additional-data.txt
 bin     group   abundance
 GM1a_G75_2_1_2  GM1     152.52
@@ -604,11 +585,13 @@ GM4a_G33_2      GM4     15.87
 GM4b_G53_2_1    GM4     11.99
 GM4b_maxbin_res_110     GM4     22.27
 GM4c_maxbin_res_107     GM4     18.94
-````
-# display pangenome. if this does not work, follow the below Alternate viewing method
-# re-open the terminal and login with the following:
-ssh -L 20202:iris-001.iris-cluster.uni.lux:20202 -p 8022 sbusi@access-iris.uni.lu
-# NOTE: change "iris-001" to whichever node the in
+```
+
+* # display pangenome. if this does not work, follow the below Alternate viewing method
+* # re-open the terminal and login with the following:
+* ssh -L 20202:iris-001.iris-cluster.uni.lux:20202 -p 8022 sbusi@access-iris.uni.lu
+* # NOTE: change "iris-001" to whichever node the in above line
+```
 si     # interactive session
 # go to the working folder
 cd /work/projects/nomis/aaron_metaG/IMP3/Saccharimonadaceae
@@ -687,17 +670,14 @@ anvi-get-enriched-functions-per-pan-group -p saccharimonadaceae_pangenome_output
 # downloading all files to DESKTOP
 # on the desktop - do the following:
 ```
-#############
-# Notes
-# 1. 
-# 2. Running other analyses and figures in R
+* # Notes
+* # 1. 
+* # 2. Running other analyses and figures in R
 
 
-#######################
-# Muribaculaceae bins #
-#######################
-# Date: 2021-01-06 09:39:08
-# Using anvi'o to further analyse the strains
+# Muribaculaceae bins 
+* # Date: 2021-01-06 09:39:08
+* # Using anvi'o to further analyse the strains
 ```
 cd /work/projects/nomis/aaron_metaG/IMP3
 srun -p batch -t 4:00:00 -N 1 -n 8 --pty bash -i    # interactive
@@ -846,7 +826,7 @@ anvi-pan-genome -g muribaculaceae-GENOMES.db -n "Muribaculaceae_bins" \
 anvi-import-misc-data muribaculaceae_layer-additional-data.txt \
                       -p muribaculaceae_pangenome_output/Muribaculaceae_bins-PAN.db \
                       --target-data-table layers
-````
+
 # muribaculaceae_layer-additional-data.txt
 bin     group   abundance       classification
 GM1a_P119       GM1     19.2178 CAG-873 sp002490635
@@ -893,7 +873,6 @@ GM4c_P75_2      GM4     578.681 Muribaculum intestinale
 GM4c_P81        GM4     49.3386 unknown CAG-873
 GM4c_P84        GM4     53.5019 unknown CAG-873
 GM4c_P85        GM4     26.3157 Duncaniella sp002494015
-````
 
 # Computing ANI and functional differences
 # based on here: https://merenlab.org/data/spiroplasma-pangenome/
@@ -1011,12 +990,10 @@ anvi-display-pan -p muribaculaceae_pangenome_output/Muribaculaceae_bins-PAN.db -
 # GM4 == #709AE1FF
 ```
 
-###############################
-# Unknown Muribaculaceae bins #
-###############################
-# Date: 2021-01-06 09:39:08
-# unknown_Muribaculaceae  is the only one that increased after Abx.treatment
-# So, using anvi'o to further analyse the strains
+# Unknown Muribaculaceae bins
+* # Date: 2021-01-06 09:39:08
+* # unknown_Muribaculaceae  is the only one that increased after Abx.treatment
+* # So, using anvi'o to further analyse the strains
 ```
 cd /work/projects/nomis/aaron_metaG/IMP3
 srun -p batch -t 4:00:00 -N 1 -n 8 --pty bash -i    # interactive
@@ -1113,7 +1090,7 @@ anvi-pan-genome -g unknown_muribaculaceae-GENOMES.db -n "unknown_Muribaculaceae_
 anvi-import-misc-data unknown_muribaculaceae_layer-additional-data.txt \
                       -p unknown_muribaculaceae_pangenome_output/unknown_Muribaculaceae_bins-PAN.db \
                       --target-data-table layers
-````
+
 # unknown_muribaculaceae_layer-additional-data.txt
 bin     group   abundance       classification
 GM1a_P49_sub    GM1     22.2376 uknown UBA7173
@@ -1133,7 +1110,6 @@ GM4c_G25_1_1    GM4     55.5979 unknown CAG-873
 GM4c_G53_1_1_2  GM4     128.406 unknown CAG-873
 GM4c_P81        GM4     49.3386 unknown CAG-873
 GM4c_P84        GM4     53.5019 unknown CAG-873
-````
 
 # Computing ANI and functional differences
 # based on here: https://merenlab.org/data/spiroplasma-pangenome/
@@ -1253,17 +1229,14 @@ anvi-display-pan -p unknown_muribaculaceae_pangenome_output/unknown_Muribaculace
 # GM1 == #FED439FF
 # GM4 == #709AE1FF
 ```
-#############
-# Notes
-# 1. Running other analyses and figures in R for the COGs
+* # Notes
+* # 1. Running other analyses and figures in R for the COGs
 
 
-###################
-# Prevotella bins #
-###################
-# Date: 2021-01-11 06:48:00
-# Prevotella is significantly diffeerent between groups
-# So, using anvi'o to further analyse the strains
+# Prevotella bins
+* # Date: 2021-01-11 06:48:00
+* # Prevotella is significantly diffeerent between groups
+* # So, using anvi'o to further analyse the strains
 ```
 cd /work/projects/nomis/aaron_metaG/IMP3
 srun -p batch -t 4:00:00 -N 1 -n 8 --pty bash -i    # interactive
@@ -1341,7 +1314,7 @@ anvi-pan-genome -g prevotella-GENOMES.db -n "Prevotella_bins" \
 anvi-import-misc-data prevotella_layer-additional-data.txt \
                       -p prevotella_pangenome_output/Prevotella_bins-PAN.db \
                       --target-data-table layers
-````
+
 # prevotella_layer-additional-data.txt
 bin     group   abundance       classification
 GM1a_G61_sub    GM1     794.573 Prevotella sp002933775
@@ -1353,7 +1326,6 @@ GM4b_maxbin_res_015_fasta_sub   GM4     295.81  Prevotella sp002933775
 GM4b_G14_2_2_1_2_sub    GM4     313.16  Prevotellamassilia
 GM4c_G135       GM4     488.993 Prevotella sp002933775
 GM4c_maxbin_res_016_fasta_sub   GM4     562.583 Prevotellamassilia
-````
 
 # Computing ANI and functional differences
 # based on here: https://merenlab.org/data/spiroplasma-pangenome/
@@ -1476,12 +1448,10 @@ anvi-display-pan -p prevotella_pangenome_output/Prevotella_bins-PAN.db -g prevot
 # GM4 == #709AE1FF
 ```
 
-##################
-# Alistipes bins #
-##################
-# Date: 2021-01-11 06:48:00
-# Alistipes is significantly diffeerent between groups
-# So, using anvi'o to further analyse the strains
+# Alistipes bins 
+* # Date: 2021-01-11 06:48:00
+* # Alistipes is significantly diffeerent between groups
+* # So, using anvi'o to further analyse the strains
 ```
 cd /work/projects/nomis/aaron_metaG/IMP3
 srun -p batch -t 4:00:00 -N 1 -n 8 --pty bash -i    # interactive
@@ -1561,7 +1531,7 @@ anvi-pan-genome -g alistipes-GENOMES.db -n "Alistipes_bins" \
 anvi-import-misc-data alistipes_layer-additional-data.txt \
                       -p alistipes_pangenome_output/Alistipes_bins-PAN.db \
                       --target-data-table layers
-````
+
 # alistipes_layer-additional-data.txt
 bin	group	abundance	classification
 GM1a_P79_1	GM1	179.546	Alistipes sp002362235
@@ -1574,7 +1544,6 @@ GM4a_P128_1	GM4	46.0247	Alistipes
 GM4b_maxbin_res_134_fasta	GM4	12.4258	Alistipes
 GM4c_P99_1	GM4	69.1818	Alistipes
 GM4c_P99_2	GM4	195.065	Alistipes sp002362235
-````
 
 # Computing ANI and functional differences
 # based on here: https://merenlab.org/data/spiroplasma-pangenome/
@@ -1704,13 +1673,10 @@ anvi-display-pan -p alistipes_pangenome_output/Alistipes_bins-PAN.db -g alistipe
 # GM4 == #709AE1FF
 ```
 
-
-##############################
-# Saccharibacteria Phylogeny #
-##############################
-# To compare exisiting Saccharimonadaceae downloaded to following two genomes
-# CP040003.fasta and CP040004.1.fasta from Genbank
-# Adding one outgroup: B_subtillis.fa (from the Zymo MOCK collection)
+# Saccharibacteria Phylogeny 
+* # To compare exisiting Saccharimonadaceae downloaded to following two genomes
+* # CP040003.fasta and CP040004.1.fasta from Genbank
+* # Adding one outgroup: B_subtillis.fa (from the Zymo MOCK collection)
 ```
 cd /work/projects/nomis/aaron_metaG/IMP3
 srun -p batch -t 4:00:00 -N 1 -n 8 --pty bash -i    # interactive
@@ -1770,9 +1736,7 @@ sac_bac_matrix<-as.data.frame(as.matrix(sac_bac_PatristicDistMatrix))
 write.csv(sac_bac_matrix,file = "saccharibacteria_BacteriaHMM_distance_matrix.csv", quote = FALSE)
 ```
 
-###########################
-# ANVI'O Saccharibacteria #
-###########################
+# ANVI'O Saccharibacteria 
 ```
 si # interactive session
 conda activate anvio-7
@@ -1841,7 +1805,7 @@ anvi-pan-genome -g saccharibacteria-GENOMES.db -n "Saccharibacteria_bins" \
 anvi-import-misc-data saccharibacteria_layer-additional-data.txt \
                       -p saccharibacteria_pangenome_output/Saccharibacteria_bins-PAN.db \
                       --target-data-table layers
-````
+
 # saccharibacteria_layer-additional-data.txt
 # bin     group   abundance       classification
 # CP040003_edited REF     160     Saccharibacteria A0001
@@ -1856,7 +1820,6 @@ anvi-import-misc-data saccharibacteria_layer-additional-data.txt \
 # GM4b_G53_2_1    GM4     11.99   Saccharimonadaceae
 # GM4b_maxbin_res_110_fasta_sub   GM4     22.27   Saccharimonadaceae
 # GM4c_maxbin_res_107_fasta       GM4     18.94   Saccharimonadaceae
-````
 
 # Computing ANI and functional differences
 # based on here: https://merenlab.org/data/spiroplasma-pangenome/
@@ -1978,7 +1941,7 @@ anvi-display-pan -p saccharibacteria_pangenome_output/Saccharibacteria_bins-PAN.
 # REF == #7d0b02
 ```
 
-############
+
 # Testing ANVI'O KEGG METABOLISM
 ```
 cd /work/projects/nomis/aaron_metaG/IMP3/Prevotella
@@ -2020,10 +1983,8 @@ anvi-compute-functional-enrichment -M kegg-metabolism_modules.txt \
 ```
 
 # Date: 2021-01-06 09:39:08
-#####################
-# Assembly SOURMASH #
-#####################
-# Running sourmash on assemblies
+# Assembly SOURMASH
+- Running sourmash on assemblies
 ```
 si10        # interactive session
 cd /work/projects/nomis/aaron_metaG/IMP3
@@ -2059,10 +2020,9 @@ sourmash plot aaron_assembly_sourmash_comp --labels --pdf
 # wrote numpy distance matrix to: aaron_assembly_sourmash_comp.matrix.pdf
 ```
 
-#############
-# File move #
-#############
-# moving all files to work_directory to save space on scratch
+
+# File move 
+- moving all files to work_directory to save space on scratch
 
 
 
