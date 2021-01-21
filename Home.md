@@ -1978,6 +1978,233 @@ anvi-compute-functional-enrichment -M kegg-metabolism_modules.txt \
                                -o saccharibacteria-functional-enrichment.txt
 ```
 
+# metaT coverage for "saccharibacteria" for anvi'o
+- Recovering coverage values for gene clusters
+- exporting gene calls for all the bins' contig dbs
+```
+cd /work/projects/nomis/aaron_metaG/IMP3/saccharibacteria
+srun -p batch -t 4:00:00 -N 1 -n 8 --pty bash -i
+conda activate anvio-7 
+
+# add a default collection that includes all gene clusters, so there is
+# a collection called 'DEFAULT' with a bin called 'EVERYTHING' that
+# describes all gene clusters
+anvi-script-add-default-collection -p saccharibacteria_pangenome_output/Saccharibacteria_bins-PAN.db
+
+# Summarize the DEFAULT collection
+anvi-summarize -p saccharibacteria_pangenome_output/Saccharibacteria_bins-PAN.db \
+               -g saccharibacteria-GENOMES.db \
+               -C DEFAULT \
+               -o saccharibacteria_bins-Pan/SUMMARY
+# HTML output: /mnt/irisgpfs/projects/nomis/aaron_metaG/IMP3/saccharibacteria/saccharibacteria_bins-Pan/SUMMARY/index.html
+
+# unzip the summary output for downstream analyses
+gzip -d saccharibacteria_bins-Pan/SUMMARY/Saccharibacteria_bins_gene_clusters_summary.txt.gz
+
+# getting gene call ids
+for i in $(cat list)
+do
+    anvi-export-gene-calls -c "$i".db -o "$i"_gene_calls.txt --gene-caller prodigal
+done
+
+# Merging "gene_call_ids" and "original" contig IDs
+# creating a snakefile to add contig IDs to the anvio gene_call_ids columns
+cp /scratch/users/sbusi/scripts/snakefiles/anvio_collate_snakefile.smk .
+# created a config file
+
+rule anvio_collate:
+    input:
+        m1=os.path.join(DATA_DIR, "saccharibacteria_bins-Pan/SUMMARY/Saccharibacteria_bins_gene_clusters_summary.txt"),
+        m2=expand(os.path.join(DATA_DIR, "{sample}_gene_calls.txt"), sample=SAMPLES)
+    output: os.path.join(DATA_DIR, "metaT_saccharibacteria_gene_cluster_data.txt")
+    run:
+        # reading the anvio_gene_cluster_summary file
+        summary=pd.read_csv(input.m1, sep="\t", header=0)
+        summary.set_index(['genome_name', 'gene_callers_id'], inplace=True)
+        summary['contig']=""
+        
+        for bins in input.m2:
+            
+            print(bins) # sanity check
+            # reading the contig_IDs file
+            contigs=pd.read_csv(bins, sep="\t", header=0)
+            
+            # adding filename as column and editing column to match the summary file "genome_name" column
+            contigs['genome_name']=os.path.basename(bins)
+            contigs['genome_name']=contigs['genome_name'].str.replace('_gene_calls.txt', '').str.replace('.', '_')
+            contigs['genome_name']=contigs['genome_name'].astype(str)
+            contigs.set_index(['genome_name', 'gene_callers_id'], inplace=True)
+
+            # merging the contigs file with the summary file
+            # summary=summary.merge(contigs['contig'], left_index=True, right_index=True)
+            # summary.loc[contigs.index, 'contig']=contigs['contig']
+            summary.loc[summary.index.intersection(contigs.index), 'contig']=contigs['contig']
+        summary.to_csv(output[0], sep='\t', index=True, header=True)
+
+# to run
+snakemake -s anvio_collate_snakefile.smk --use-conda --cores 8 -rpn
+
+#########################
+# Adding metaT to anvio #
+#########################
+cd /work/projects/nomis/aaron_metaG/IMP3/saccharibacteria
+mkdir bam_files
+conda activate anvio-7
+# Coverage from metaT bam
+for file in $(cat samples)
+do 
+    ln -vs /work/projects/nomis/aaron_metaG/IMP3/"$file"/run1/Assembly/mt*bam bam_files/"$file"_mt.reads.sorted.bam
+    ln -vs /work/projects/nomis/aaron_metaG/IMP3/"$file"/run1/Assembly/mt*bai bam_files/"$file"_mt.reads.sorted.bam.bai
+done
+
+# generated sample list and respective contigs list as follows:
+cd /work/projects/nomis/aaron_metaG/IMP3/saccharibacteria/bam_files
+for file in *.bai
+do 
+    x=$(basename -s '_mt.reads.sorted.bam.bai' "$file")
+    grep "$x" /work/projects/nomis/aaron_metaG/IMP3/saccharibacteria/metaT_saccharibacteria_gene_cluster_data.txt | awk '$14 ~ /contig/ {print}' | awk '{print $14}' > "$x"_contig_list
+done
+
+# getting the coverage for contigs of the bins
+for file in *.bai
+do 
+    x=$(basename -s '_mt.reads.sorted.bam.bai' "$file")
+    anvi-script-get-coverage-from-bam -b "$x"_mt.reads.sorted.bam -l "$x"_contig_list -m contig -o "$x"_cov.txt
+done
+
+# To get the GC and corresponding contig IDs
+for file in *.bai
+do
+    x=$(basename -s '_mt.reads.sorted.bam.bai' "$file")
+    awk -F"\t" '$1 ~/'"$x"'/ {print $4"\t"$20}' ../metaT_saccharibacteria_gene_cluster_data.txt > "$x"_GC_contig_list
+done
+
+# getting list of only the bins
+cp ../list bins_list
+# extracting contig headers
+for file in $(cat bins_list)
+do 
+    grep '>' ../"$file".fa | sed 's/>//g' > "$file"_contig_list
+done
+
+# extracting the coverage from the bam files
+for y in $(cat bins_list)
+    do 
+        x=$(echo "$y" | cut -d'_' -f1)
+        anvi-script-get-coverage-from-bam -b "$x"_mt.reads.sorted.bam -l "$y"_contig_list -m contig -o "$y"_cov.txt
+    done
+
+
+# To get the GC and corresponding contig IDs
+for y in $(cat bins_list)
+do
+    awk -F"\t" '$1 ~/'"$y"'/ {print $4"\t"$20}' ../metaT_saccharibacteria_gene_cluster_data.txt > "$y"_GC_contig_list
+done
+
+# creating a new snakefile to get metaT coverage for genomes for anvio input
+cp /scratch/users/sbusi/scripts/snakefiles/metaT_coverage_snakefile.smk .
+cp /scratch/users/sbusi/scripts/snakefiles/metaT_coverages_for_anvio.R .
+cp ../metaT_saccharibacteria_gene_cluster_data.txt .
+# edited the above files as shown below
+
+rule metaT_coverage:
+    input:
+        metaT_cluster_file=os.path.join(DATA_DIR, "metaT_saccharibacteria_gene_cluster_data.txt"),
+#        genome_name="{print('imp',{wildcards.sample},'_contigs', sep='')}",
+        coverage_file=os.path.join(DATA_DIR, "{sample}_cov.txt")
+    output: metaT_coverage=os.path.join(DATA_DIR, "{sample}_metaT_cov.txt")
+    conda: "/home/users/sbusi/apps/conda_envs/renv.yaml"
+    message: "Get metaT coverages per gene cluster for sample(s): {wildcards.sample}"
+    script:
+        "metaT_coverages_for_anvio.R"
+
+# metaT_coverages_for_anvio.R file
+
+#!/usr/bin/env R
+library("dplyr")
+
+# read the gene clusters summary table which is the output of
+# anvi-summarize command run prior:
+gene_clusters_df <- read.table(file = snakemake@input[["metaT_cluster_file"]],
+                               header = TRUE,
+                               sep = "\t",
+                               quote = "")
+sample=gsub('\\.', '_', sub('\\_cov\\.txt','',basename(snakemake@input[["coverage_file"]]))))
+cat(sample)
+gene_clusters_df_contigs <- gene_clusters_df[gene_clusters_df$genome_name == gsub('\\.', '_', sub('\\_cov\\.txt','',basename(snakemake@input[["coverage_file"]]))), ]
+
+# then remove all columns but two
+gene_clusters_df_contigs <- gene_clusters_df_contigs[, colnames(gene_clusters_df_contigs) %in% c('contig', 'gene_cluster_id', 'gene_callers_id')]
+head(gene_clusters_df_contigs)
+
+# learn gene coverages for all  20369 metagenome using
+# the summary of the merged profile database for 20369:
+gene_coverages_df <- read.table(file=snakemake@input[["coverage_file"]], header=TRUE, sep="\t", quote="")
+merged_gc_cov <- left_join(gene_coverages_df, gene_clusters_df_contigs, by = "contig")
+
+mean_coverage_gene_clusters_df <- merged_gc_cov %>%
+                                         group_by(gene_cluster_id) %>%
+                                         summarize(mean(coverage)) %>% dplyr::rename(., "coverage"="mean(coverage)")
+write.table(mean_coverage_gene_clusters_df, file = snakemake@output[["metaT_coverage"]], sep="\t", row.names=FALSE, quote=FALSE)
+
+# merging all the "_metaT_cov.txt" files 
+# added the below to the snakefile as a rule
+
+# since no metaT available - manually created the files
+cd /work/projects/nomis/aaron_metaG/IMP3/saccharibacteria/bam_files
+si
+conda activate anvio-7
+sed -i s'/contig/gene_cluster_id/g' CP040003_edited_cov.txt > CP040003_edited_metaT_cov.txt
+sed -i s'/contig/gene_cluster_id/g' CP040004_1_edited_cov.txt > CP040004_1_edited_metaT_cov.txt
+
+# Run the below to merge the files
+import os 
+import glob 
+import pandas as pd
+from functools import reduce
+
+mylist = [f for f in glob.glob("*metaT_cov.txt")]
+dataframes = [ pd.read_csv( f, sep="\t") for f in mylist ] # add arguments as necessary to the read_csv method
+merged = reduce(lambda left,right: pd.merge(left,right,on='gene_cluster_id', how='outer'), dataframes)
+names=['gene_cluster_id']+mylist
+new_cols=list(map(lambda x: x.replace('.txt',''),names))
+merged.columns=new_cols
+merged.fillna('', inplace=True)
+
+merged.to_csv(output[0], sep='\t', index=False, header=True)
+#merged.to_csv("saccharibacteria_gene_clusters_additional_data.txt", sep='\t', index=False, header=True)
+
+# (OR) run the snakemake file as follows
+rm *_gene_clusters_additional_data.txt  # removing existing file
+snakemake -s metaT_coverage_snakefile.smk --cores 24 -rpn 
+
+# Importing additional data into the pangenome and finalizing it
+# We the newly generated additional data into our pangenome:
+cd /work/projects/nomis/aaron_metaG/IMP3/saccharibacteria
+cp /work/projects/nomis/aaron_metaG/IMP3/saccharibacteria/bam_files/saccharibacteria_gene_clusters_additional_data.txt .
+
+anvi-import-misc-data saccharibacteria_gene_clusters_additional_data.txt \
+                      -p saccharibacteria_pangenome_output/Saccharibacteria_bins-PAN.db \
+                      --target-data-table items
+
+# And visualized the pangenome again with all the new additional data layers we just imported:
+ssh -L 20202:iris-001.iris-cluster.uni.lux:20202 -p 8022 sbusi@access-iris.uni.lu
+srun -p batch -w iris-001 --time=01:00:00 -N 1 -n 1 --pty bash -i     # interactive session (OR) sianvio
+
+# go to the working folder
+cd /work/projects/nomis/aaron_metaG/IMP3/saccharibacteria
+conda activate anvio-7
+
+# run the pangenome interactive and make changes as needed
+anvi-display-pan -p saccharibacteria_pangenome_output/Saccharibacteria_bins-PAN.db \
+    -g saccharibacteria-GENOMES.db --server-only -P 20202
+
+# Anvi'o colors
+# GM1 == #FED439FF
+# GM4 == #709AE1FF
+# REF == #7d0b02
+```
+
 # Date: 2021-01-06 09:39:08
 # Assembly SOURMASH
 - Running sourmash on assemblies
