@@ -2245,3 +2245,87 @@ sourmash plot aaron_assembly_sourmash_comp --labels --pdf
 
 # File move 
 - moving all files to $WORK direcotry to save space on scratch
+
+
+# Massive *Saccharibacteria* tree 
+- Purpose: Building a tree with all *Saccharibacteria* genomes available in NCBI
+```
+cd /work/projects/nomis/aaron_metaG/IMP3 && mkdir ggtree
+cd /work/projects/nomis/aaron_metaG/IMP3/ggtree
+conda activate edirect
+
+# getting information about overall files available
+# "biosamples" obtained as column from data and metadata which Aaron sent regarding available genomes
+cat biosamples | \
+join-into-groups-of 500 | \
+xargs -n 1 sh -c 'epost -db biosample -id "$0" -format acc | \
+elink -target sra |  \
+efetch -db sra -format runinfo -mode xml | \
+xtract -pattern Row -def "NA" -element Run spots bases spots_with_mates avgLength \
+size_MB download_path Experiment LibraryStrategy LibrarySelection LibrarySource \
+LibraryLayout InsertSize InsertDev Platform Model SRAStudy BioProject ProjectID \
+Sample BioSample SampleType TaxID ScientificName SampleName CenterName \
+Submission Consent >> metadata_sra.txt'
+# only 138 of the 420 in the list have genomes available so using alternate approach below
+
+# Getting accession IDs for all Saccharibacteria genomes
+esearch -db assembly -query '"Saccharibacteria"[Organism] AND latest[filter] AND \
+        (all[filter] NOT anomalous[filter] AND all[filter] NOT "derived from \
+        surveillance project"[filter])' | esummary | xtract -pattern \
+        DocumentSummary -element AssemblyAccession > saccharibacteria_accession.txt
+
+# downloading fasta files using method here:
+bit-dl-ncbi-assemblies -w saccharibacteria_accession.txt -f fasta -j 10
+
+## Running tree
+conda activate gtotree
+gunzip *.gz # unzipping all the assembly files
+
+# Getting saccharimonadaceae bins
+for file in $(cat  /work/projects/nomis/aaron_metaG/IMP3/saccharibacteria/genome_list)
+do 
+    cp -v  /work/projects/nomis/aaron_metaG/IMP3/saccharibacteria/"$file" .
+done
+
+ls *.fa > genome_list
+awk '{print $0=$1"\t"$1}' genome_list | sed 's/.fa//2' > mapping_file 
+
+# created a metadat file based on fasta headers
+for file in *.fa; do echo "$file"; head -n 1 "$file"; done | paste - - | sed 's/>//g' > saccharibacteria_metadata.txt
+
+# Running gtotree
+GToTree -n 8 -f genome_list -m mapping_file \
+  -H /scratch/users/sbusi/tools/miniconda3/envs/gtotree/share/gtotree/hmm_sets/Bacteria_and_Archaea.hmm \
+      -o saccharibacteria_375_GToTree_output
+# Log file written to:
+#         saccharibacteria_375_GToTree_output/gtotree-runlog.txt
+#     Programs used and their citations have been written to:
+#         saccharibacteria_375_GToTree_output/citations.txt
+
+# converting the tree file to distance matrix in R
+conda activate renv
+R
+library(ape)
+sac_tree<-read.tree("saccharibacteria_375_GToTree_output/saccharibacteria_375_GToTree_output.tre")
+sac_PatristicDistMatrix<-cophenetic(sac_tree)
+sac_matrix<-as.data.frame(as.matrix(sac_PatristicDistMatrix))
+write.csv(sac_matrix,file = "saccharibacteria_Bsubtilis_tree_distance_matrix.csv", quote = FALSE)
+
+# Running GToTree with "Bacteria.hmm"
+GToTree -n 8 -f genome_list -m mapping_file \
+  -H /scratch/users/sbusi/tools/miniconda3/envs/gtotree/share/gtotree/hmm_sets/Bacteria.hmm \
+      -o saccharibacteria_375_BacteriaHMM_GToTree_output
+# Log file written to:
+#         saccharibacteria_375_BacteriaHMM_GToTree_output/gtotree-runlog.txt
+#     Programs used and their citations have been written to:
+#         saccharibacteria_375_BacteriaHMM_GToTree_output/citations.txt
+
+# converting the tree file to distance matrix in R
+conda activate renv
+R
+library(ape)
+sac_bac_tree<-read.tree("saccharibacteria_375_BacteriaHMM_GToTree_output/saccharibacteria_375_BacteriaHMM_GToTree_output.tre")
+sac_bac_PatristicDistMatrix<-cophenetic(sac_bac_tree)
+sac_bac_matrix<-as.data.frame(as.matrix(sac_bac_PatristicDistMatrix))
+write.csv(sac_bac_matrix,file = "saccharibacteria_BacteriaHMM_distance_matrix.csv", quote = FALSE)
+```
