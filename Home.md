@@ -2274,7 +2274,7 @@ esearch -db assembly -query '"Saccharibacteria"[Organism] AND latest[filter] AND
         surveillance project"[filter])' | esummary | xtract -pattern \
         DocumentSummary -element AssemblyAccession > saccharibacteria_accession.txt
 
-# downloading fasta files using method here:
+# downloading fasta files using method provided by Mike Lee: https://github.com/AstrobioMike/bioinf_tools
 bit-dl-ncbi-assemblies -w saccharibacteria_accession.txt -f fasta -j 10
 
 ## Running tree
